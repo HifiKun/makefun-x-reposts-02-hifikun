@@ -28,7 +28,7 @@ try {
 }
 
 const posts = (parsed as { posts?: unknown }).posts;
-const address = /^https:\/\/(x\.com|twitter\.com)\/\w+\/status\/\d+$/;
+const address = /^https:\/\/(x\.com|twitter\.com)\/(\w+)\/status\/\d+$/;
 if (
   !Array.isArray(posts) ||
   posts.length < 1 ||
@@ -36,6 +36,17 @@ if (
   posts.some((p) => typeof p !== 'string' || !address.test(p))
 ) {
   console.error('POSTS.json must hold {"posts": [...]} with 1 to 15 X post addresses');
+  process.exit(1);
+}
+
+// The bounty scores posts from one X account only, so every address must name
+// the same handle; a mixed list would leave the house unable to tell whose
+// posts they are.
+const handles = new Set(
+  (posts as string[]).map((p) => (address.exec(p) as RegExpExecArray)[2].toLowerCase()),
+);
+if (handles.size !== 1) {
+  console.error('POSTS.json must name posts from one X account only');
   process.exit(1);
 }
 
