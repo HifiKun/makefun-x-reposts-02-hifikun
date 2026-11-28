@@ -50,5 +50,19 @@ if (handles.size !== 1) {
   process.exit(1);
 }
 
+// One post per slot: the bounty counts each quoted @makefunai post once, so
+// a repeated address would waste a slot and score fewer posts than listed.
+// Compare case-insensitively with twitter.com unified to x.com, since both
+// spellings name the same post.
+const seen = new Set<string>();
+for (const p of posts as string[]) {
+  const key = p.toLowerCase().replace('twitter.com', 'x.com');
+  if (seen.has(key)) {
+    console.error('POSTS.json repeats a post address: ' + p);
+    process.exit(1);
+  }
+  seen.add(key);
+}
+
 mkdirSync(OUTPUT_DIR, { recursive: true });
 writeFileSync(join(OUTPUT_DIR, 'POSTS.json'), raw);
